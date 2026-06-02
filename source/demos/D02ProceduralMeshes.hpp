@@ -1,6 +1,7 @@
 /**
  * \file
  * \author Rudy Castan
+ * \author Sehoon Kim(sehoon.kim@digipen.edu)
  * \date 2025 Spring
  * \par CS250 Computer Graphics II
  * \copyright DigiPen Institute of Technology
@@ -42,6 +43,7 @@ namespace demos
                 Torus,
                 Cylinder,
                 Cone,
+                Clover,
                 Count
 
             };

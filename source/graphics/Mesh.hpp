@@ -1,6 +1,7 @@
 /**
  * \file
  * \author Rudy Castan
+ * \author Sehoon Kim(sehoon.kim@digipen.edu)
  * \date 2024 Spring
  * \par CS250 Computer Graphics II
  * \copyright DigiPen Institute of Technology
@@ -62,6 +63,7 @@ namespace graphics
     Geometry create_torus(int stacks, int slices, float start_angle = 0, float end_angle = 2.0f * PI);
     Geometry create_cylinder(int stacks, int slices);
     Geometry create_cone(int stacks, int slices);
+    Geometry create_clover(int stacks, int slices);
     SubMesh  to_submesh_as_triangles(const Geometry& geometry, Material* material = nullptr);
     SubMesh  to_submesh_as_lines(const Geometry& geometry, Material* material = nullptr);
 }

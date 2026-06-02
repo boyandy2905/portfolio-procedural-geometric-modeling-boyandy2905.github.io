@@ -1,6 +1,7 @@
 /**
  * \file
  * \author Rudy Castan
+ * \author Sehoon Kim(sehoon.kim@digipen.edu)
  * \date 2025 Spring
  * \par CS250 Computer Graphics II
  * \copyright DigiPen Institute of Technology
@@ -87,32 +88,38 @@ namespace demos
         {
             SceneObject cube;
             cube.Model       = ObjectModel::Cube;
-            cube.Translation = glm::vec3(-0.6f, 0.15f, 0.0f);
+            cube.Translation = glm::vec3(-0.6f, 0.3f, 0.0f);
             sceneObjects.push_back(cube);
         }
         {
             SceneObject sphere;
             sphere.Model       = ObjectModel::Sphere;
-            sphere.Translation = glm::vec3(0.6f, 0.15f, 0);
+            sphere.Translation = glm::vec3(0.6f, 0.3f, 0);
             sceneObjects.push_back(sphere);
         }
         {
             SceneObject torus;
             torus.Model       = ObjectModel::Torus;
-            torus.Translation = glm::vec3(-0.5f, -0.5f, 0);
+            torus.Translation = glm::vec3(-0.6f, -0.3f, 0);
             sceneObjects.push_back(torus);
         }
         {
             SceneObject column;
             column.Model       = ObjectModel::Cylinder;
-            column.Translation = glm::vec3(0, 0.5f, 0);
+            column.Translation = glm::vec3(0, 0.6f, 0);
             sceneObjects.push_back(column);
         }
         {
             SceneObject cone;
             cone.Model       = ObjectModel::Cone;
-            cone.Translation = glm::vec3(0.5f, -0.5f, 0);
+            cone.Translation = glm::vec3(0.6f, -0.3f, 0);
             sceneObjects.push_back(cone);
+        }
+        {
+            SceneObject clover;
+            clover.Model       = ObjectModel::Clover;
+            clover.Translation = glm::vec3(0, -0.6f, 0);
+            sceneObjects.push_back(clover);
         }
     }
 
@@ -120,8 +127,8 @@ namespace demos
     {
         assetReloader.Update();
 
-        constexpr double FUDGE_FACTOR = 1.25;
-        const auto       easing       = std::min(static_cast<float>(window::DeltaTime * FUDGE_FACTOR), 1.0f);
+        constexpr float FUDGE_FACTOR = 1.25f;
+        const float       easing       = std::min(static_cast<float>(window::DeltaTime * FUDGE_FACTOR), 1.0f);
         eyePosition += easing * (targetEyePosition - eyePosition);
         viewDistance += easing * (targetViewDistance - viewDistance);
         setViewMatrix(eyePosition, viewDistance);
@@ -155,9 +162,9 @@ namespace demos
 
     void D02ProceduralMeshes::ImGuiDraw()
     {
-        constexpr const char* items[] = { "Plane", "Cube", "Sphere", "Torus", "Cylinder", "Cone", "All" };
+        constexpr const char* items[] = { "Plane", "Cube", "Sphere", "Torus", "Cylinder", "Cone", "Clover", "All" };
 
-        constexpr ObjectModel::Type types[]       = { ObjectModel::Plane, ObjectModel::Cube, ObjectModel::Sphere, ObjectModel::Torus, ObjectModel::Cylinder, ObjectModel::Cone, ObjectModel::Count };
+        constexpr ObjectModel::Type types[]       = { ObjectModel::Plane, ObjectModel::Cube, ObjectModel::Sphere, ObjectModel::Torus, ObjectModel::Cylinder, ObjectModel::Cone, ObjectModel::Count, ObjectModel::Clover };
         auto                        current_focus = selectedObjectModel;
         const char* const           combo_preview_value = items[current_focus];
         if (ImGui::BeginCombo("Focus", combo_preview_value, 0))
@@ -241,7 +248,8 @@ namespace demos
     {
         const std::array<const graphics::Geometry, ObjectModel::Count> geometries = { graphics::create_plane(stacks, slices),    graphics::create_cube(stacks, slices),
                                                                                       graphics::create_sphere(stacks, slices),   graphics::create_torus(stacks, slices),
-                                                                                      graphics::create_cylinder(stacks, slices), graphics::create_cone(stacks, slices) };
+                                                                                      graphics::create_cylinder(stacks, slices), graphics::create_cone(stacks, slices),
+                                                                                      graphics::create_clover(stacks, slices) };
 
         buildTriangleMeshes(geometries);
         buildLineMeshes(geometries);
@@ -273,6 +281,10 @@ namespace demos
         meshesTriangles[ObjectModel::Cone].Name = "Cone";
         meshesTriangles[ObjectModel::Cone].SubMeshes.clear();
         meshesTriangles[ObjectModel::Cone].SubMeshes.push_back(graphics::to_submesh_as_triangles(geometries[ObjectModel::Cone], &materials[Materials::Textured]));
+
+        meshesTriangles[ObjectModel::Clover].Name = "Clover";
+        meshesTriangles[ObjectModel::Clover].SubMeshes.clear();
+        meshesTriangles[ObjectModel::Clover].SubMeshes.push_back(graphics::to_submesh_as_triangles(geometries[ObjectModel::Clover], &materials[Materials::Textured]));
     }
 
     void D02ProceduralMeshes::buildLineMeshes(const std::array<const graphics::Geometry, ObjectModel::Count>& geometries)
@@ -300,6 +312,10 @@ namespace demos
         meshesLines[ObjectModel::Cone].Name = "Cone as Lines";
         meshesLines[ObjectModel::Cone].SubMeshes.clear();
         meshesLines[ObjectModel::Cone].SubMeshes.push_back(graphics::to_submesh_as_lines(geometries[ObjectModel::Cone], &materials[Materials::Wireframe]));
+
+        meshesLines[ObjectModel::Clover].Name = "Clover as Lines";
+        meshesLines[ObjectModel::Clover].SubMeshes.clear();
+        meshesLines[ObjectModel::Clover].SubMeshes.push_back(graphics::to_submesh_as_lines(geometries[ObjectModel::Clover], &materials[Materials::Wireframe]));
     }
 
     void D02ProceduralMeshes::buildNormalsMeshes(const std::array<const graphics::Geometry, ObjectModel::Count>& geometries)
@@ -327,6 +343,10 @@ namespace demos
         meshesNormals[ObjectModel::Cone].Name = "Cone as Lines";
         meshesNormals[ObjectModel::Cone].SubMeshes.clear();
         meshesNormals[ObjectModel::Cone].SubMeshes.push_back(to_submesh_of_normals_as_lines(geometries[ObjectModel::Cone], &materials[Materials::Normals]));
+
+        meshesNormals[ObjectModel::Clover].Name = "Clover as Lines";
+        meshesNormals[ObjectModel::Clover].SubMeshes.clear();
+        meshesNormals[ObjectModel::Clover].SubMeshes.push_back(to_submesh_of_normals_as_lines(geometries[ObjectModel::Clover], &materials[Materials::Normals]));
     }
 }
 
